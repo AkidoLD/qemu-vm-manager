@@ -2,24 +2,49 @@
 #
 [[ -n ${_PARSE_PARAMS_LOADED:-} ]] && return
 _PARSE_PARAMS_LOADED=1
-#
-#
-declare -a _parsed::params
-declare -A _parsed::opts
+
 
 is_opt(){  
   [[ "$1" == -* ]] || return 1
 }
 
-_parse_params::usage(){
+parse_args_usage(){
   cat <<EOF
   Allows you to pass the parameters of a function.
   When the parsing was performed, you can access to your parsed parameters
-  in the variable _parsed::params and _parsed::opts
+  in the variable params and opts
 EOF
 }
 
-parse_params(){
+check_args_nbr_usage(){
+  cat <<EOF
+     usage : command args_number [args_list] or
+             command min_args_nbr max_args_nbr [args_list]
+EOF
+}
+
+check_args_nbr(){
+  local args_nbr=${#@}
+  if (( $args_nbr < 2 || $args_nbr > 3 )); thenn
+    echo "'check_args_nbr' expect 2 or 3 paramaters">&2
+    echo "usage : command args_number [args_list]">&2
+    echo "'check_args_number' expect 2 or 3 paramaters">&2
+    return 1
+  fi
+  #
+  if (( $args_nbr == 2 )); then
+    (( ${#2} != $1 )) && return 1
+    return
+  fi
+  #
+  (( ${#3} < $1 || ${#3} > $2 )) && return 1
+  return
+}
+
+parse_args(){
+  local -n params
+  local -n opts
+  #
   local values
   local opt_with_val
   #
@@ -36,8 +61,8 @@ parse_params(){
   fi
 
   # Reset params and opts
-  _parsed::params=()
-  _parsed::opts=()
+  params=()
+  opts=()
 
   #
   local wait_opt_val=false
@@ -45,18 +70,23 @@ parse_params(){
   #
   for value in "$values"; do
     if is_opt "$value"; then
-      _parsed::opts["$value"]=""
+      opts["$value"]=""
       _prev_value=$value
       #    
       wait_opt_val="true"
     else
       if [[ $wait_opt_val == "false" ]]; then
-        _parsed::params+=("$value")
+        params+=("$value")
         continue
       fi
       #
-      _parsed::opts["$_prev_value"]=$value
+      opts["$_prev_value"]=$value
       wait_opt_val="false"
     fi
   done
 }
+
+#
+if [[ "$0" == ${BASH_SOURCE[0]}]]; then
+   parse_args "$@"
+fi
