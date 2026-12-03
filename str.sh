@@ -99,6 +99,17 @@ str_join() {
   echo "$final_str"
 }
 
+str_strip() {
+  (($# == 0)) && echo "str_strip : no arguments passed." >&2 && return 1
+  (($# > 2)) && echo "str_strip : 1 or 2 arguments allowed" >&2 && return 1
+  #
+  local sep=" "
+  (($# == 2)) && sep=$1 && shift
+  #
+  local s=$1
+  #
+  printf '%s' "$s" | sed -E "s/^(${sep})+//; s/(${sep})+\$//"
+}
 #
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   declare -a tab=(manger boire sauter)
