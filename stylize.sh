@@ -19,7 +19,7 @@ readonly -A COLORS=(
   [default]="39"
 )
 
-readonly FOREGROUND=(
+readonly -A FOREGROUND=(
   [black]="40"
   [red]="41"
   [green]=42
