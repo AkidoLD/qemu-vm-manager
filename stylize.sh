@@ -38,15 +38,19 @@ readonly -A STYLE=(
   [rod]="9"
 )
 
-_color_shell_usage() {
+_stylize__usage() {
   cat <<EOF
-  Print a message with a specified color
-  usage: commande <color> message <-option>
-  - color : The color you want for your message.
-  - message : The message
-  - option :
-    - -b or --bold for bolded text
-    - -u or --underline for underline your text
+  Print a text with the specified style
+  usage: commande [OPTIONS] text
+  - OPTIONS
+    - -h | --help : display help
+    - -c | --color : Set the text color
+    - -f | --foreground : Set the text foreground
+    - -b | --bold : set the text bold
+    - -u | --underline : set the text underline
+    - -r | --rod : set the text crossed
+    - -i | --italic : set the text italic
+  
 EOF
 }
 
@@ -54,7 +58,7 @@ stylize() {
   check_arg_count -n stylize -gt 0 "$#" || return 1
   #
   local parsed
-  parsed=$(getopt -o "c:f:uibr" -l "color:,foreground:,underline,italic,bold,rod" -n stylize -- "$@") || return 1
+  parsed=$(getopt -o "c:f:uibrh" -l "color:,foreground:,underline,italic,bold,rod,help" -n stylize -- "$@") || return 1
   #
   eval set -- "$parsed"
   #
@@ -63,6 +67,10 @@ stylize() {
   local -a style_to_apply
   while true; do
     case $1 in
+      -h | --help)
+        _stylize__usage
+        shift
+        ;;
       -c | --color)
         [[ ! -v COLORS["$2"] ]] && echo "stylize : $2 is an invalid color." >&2 && return 1
         style_to_apply+=("${COLORS["$2"]}")
