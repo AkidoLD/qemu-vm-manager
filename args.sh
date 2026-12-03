@@ -5,14 +5,19 @@
 
 check_arg_count() {
   local parsed
-  parsed=$(getopt -a -o "n:" -l "gt:,lt:,eq:,ne:" -n "check_arg_count" -- "$@") || return 1
+  parsed=$(getopt -a -o "n:" -l "gt:,lt:,eq:,ne:,name:" -n "check_arg_count" -- "$@") || return 1
   #
   eval set -- "$parsed"
   #
+  local name
   local -A opts
   #
   while true; do
     case $1 in
+      -n | --name)
+        name=$2
+        shift 2
+        ;;
       --gt | --lt | --eq | --ne)
         opts["${1##*-}"]="$2"
         shift 2
@@ -30,19 +35,21 @@ check_arg_count() {
   #
   if (($# == 0)); then
     echo "check_arg_count : No arg number passed" >&2
-    return 2
+    return 3
   elif (($# > 1)); then
     echo "'check_arg_count' wait only 1 parameter." >&2
-    return 2
+    return 4
   else
-    [[ ! "$1" =~ ^[0-9]+$ ]] && echo "check_arg_count : $1 is not a number" && return 2
+    [[ ! "$1" =~ ^[0-9]+$ ]] && echo "check_arg_count : $1 is not a number" && return 1
   fi
 
   #
+  [[ -z ${name:-} ]] && echo "check_arg_count : -n or --name option is required" >&2 && return 5
+  #
   case ${#opts[@]} in
     0)
-      echo "check_arg_count : No operator was passed." >&2
-      return 2
+      echo "$name : No operator was passed." >&2
+      return 5
       ;;
     1)
       if [[ -v opts[eq] ]]; then
