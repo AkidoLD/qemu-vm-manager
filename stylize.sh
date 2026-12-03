@@ -40,17 +40,20 @@ readonly -A STYLE=(
 
 _stylize__usage() {
   cat <<EOF
-  Print a text with the specified style
-  usage: commande [OPTIONS] text
-  - OPTIONS
-    - -h | --help : display help
-    - -c | --color : Set the text color
-    - -f | --foreground : Set the text foreground
-    - -b | --bold : set the text bold
-    - -u | --underline : set the text underline
-    - -r | --rod : set the text crossed
-    - -i | --italic : set the text italic
-  
+Print a text with the specified style
+
+usage: commande [OPTIONS] text
+- ARGS
+  - text : the text you want to stylize
+
+- OPTIONS
+  - -h | --help : display help
+  - -c | --color : Set the text color
+  - -f | --foreground : Set the text foreground
+  - -b | --bold : set the text bold
+  - -u | --underline : set the text underline
+  - -r | --rod : set the text crossed
+  - -i | --italic : set the text italic
 EOF
 }
 
@@ -69,7 +72,7 @@ stylize() {
     case $1 in
       -h | --help)
         _stylize__usage
-        shift
+        return 0
         ;;
       -c | --color)
         [[ ! -v COLORS["$2"] ]] && echo "stylize : $2 is an invalid color." >&2 && return 1
