@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
+[[ -n ${_STR_ESZE5F6K3VWMU3H4_LOADED:-} ]] && return
+_STR_ESZE5F6K3VWMU3H4_LOADED=1
 #
+
 # Provide helpers for string formating
+#
 
 str_upper() {
   (($# != 1)) && echo "'str_upper' expect only 1 argument." >&2 && return
@@ -37,7 +41,8 @@ str_constant_case() {
 str_snake() {
   ((${#@} != 1)) && echo "str_snake expect 1 argument." >&2 && return 1
   #
-  printf '%s' "$1" | tr ' ' '_'
+  printf '%s' "$(str_unaccent "$1")" |
+    sed -E 's/[^a-z0-9]+/_/g; s/^_+|_+$//g'
 }
 
 str_contains() {
