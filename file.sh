@@ -8,3 +8,10 @@ get_file_name() {
   local base=${1##*/}
   echo "${base%%.*}"
 }
+
+file_exist() {
+  check_arg_count -n file_exist -eq 1 "$#" || return 1
+  #
+  [[ -e "$1" ]] && return 0
+  return 1
+}
