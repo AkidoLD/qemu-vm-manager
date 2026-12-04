@@ -12,28 +12,29 @@ get_file_name() {
   echo "${base%%.*}"
 }
 
-str_to_guard_name() {
-  check_arg_count -n str_to_guard_name -eq 1 "$#" || return 1
+get_guard_script() {
+  check_arg_count -n get_guard_script -eq 1 "$#" || return 1
   #
-  [[ -z "$1" ]] && echo "str_to_guard_name : str can't be empty" >&2 && return 2
+  [[ -z "$1" ]] && echo "get_guard_script : guard_name is empty." >&2 && return 1
   #
   str_join --sep '_' "$(str_constant_case "$1")" "$(head -c 10 /dev/urandom | base32)" "LOADED"
 }
 
 has_import_guard() {
-  (($# != 1)) && echo "'has_import_guard' expect only 1 argument." >&2 && return 1
+  check_arg_count -n has_import_guard -eq 1 "$#" || return 1
   #
   head -n 6 "$1" | grep -qzP '(?m)^\[\[ -n \$\{([[:upper:]_]+_LOADED):-\} \]\] && return\n(.*\n)*?\1=1$' && return
   return 1
 }
 
 remove_import_guard() {
-  (($# != 1)) && echo "'remove_import_guard' expect only 1 arg." >&2 && return 1
+  check_arg_count -n remove_import_guard -eq 1 "$#" || return 1
+  #
 }
 
 insert_import_guard() {
-  if (($# != 1)); then
-    echo "'insert_import_guard' expect only 1 argument." >&2
+  check_arg_count -n insert_import_guard -eq 1 "$#" || return 1
+  #
     return 1
   fi
   #
