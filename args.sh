@@ -5,17 +5,22 @@
 
 check_arg_count() {
   local parsed
-  parsed=$(getopt -a -o "n:" -l "gt:,lt:,eq:,ne:,name:" -n "check_arg_count" -- "$@") || return 1
+  parsed=$(getopt -a -o "n:m:" -l "gt:,lt:,eq:,ne:,name:,message:" -n "check_arg_count" -- "$@") || return 1
   #
   eval set -- "$parsed"
   #
   local name
+  local message
   local -A opts
   #
   while true; do
     case $1 in
       -n | --name)
         name=$2
+        shift 2
+        ;;
+      -m | --message)
+        message=$2
         shift 2
         ;;
       --gt | --lt | --eq | --ne)
@@ -46,27 +51,33 @@ check_arg_count() {
   #
   [[ -z ${name:-} ]] && echo "check_arg_count : -n or --name option is required" >&2 && return 5
   #
+  show_msg() {
+    check_arg_count -n show_msg -eq 1 "$#" || return 1
+    #
+    echo -e "$name : ${message:-$1}"
+  }
+  #
   case ${#opts[@]} in
     0)
-      echo "$name : No operator was passed." >&2
+      echo "check_arg_count : No operator was passed." >&2
       return 5
       ;;
     1)
       if [[ -v opts[eq] ]]; then
         (($1 == opts[eq])) && return
-        echo "$name : only 1 argument is expected. $1 passed." >&2
+        show_msg "only 1 argument is expected. $1 passed." >&2
         return 1
       elif [[ -v opts[ne] ]]; then
         (($1 != opts[ne])) && return
-        echo "$name : $1 isn't a valid number of parameter." >&2
+        show_msg "$1 isn't a valid number of parameter.}" >&2
         return 1
       elif [[ -v opts[lt] ]]; then
         (($1 < opts[lt])) && return
-        echo "$name : argument number must be less than ${opts[lt]}. $1 passed" >&2
+        show_msg "argument number must be less than ${opts[lt]}. $1 passed." >&2
         return 1
       elif [[ -v opts[gt] ]]; then
         (($1 > opts[gt])) && return
-        echo "$name : argument number must be great than ${opts[gt]}. $1 passed" >&2
+        show_msg "argument number must be great than ${opts[gt]}. $1 passed." >&2
         return 1
       else
         echo "check_arg_count : ${!opts[*]} is an invalid." >&2
@@ -76,7 +87,7 @@ check_arg_count() {
     *)
       if [[ ${#opts[@]} == 2 && -v opts[lt] && -v opts[gt] ]]; then
         (($1 < opts[lt] && $1 > opts[gt])) && return
-        echo "$name : argument number must be between ${opts[gt]} and ${opts[lt]}. $1 passed" >&2
+        show_msg "argument number must be between ${opts[gt]} and ${opts[lt]}. $1 passed" >&2
         return 1
       else
         echo "check_arg_count : only 'gt' and 'lt' can be used together." >&2
