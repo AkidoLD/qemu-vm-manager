@@ -24,7 +24,7 @@ get_guard_script() {
   #
   cat <<EOF
 # Auto-generated import guard
-[[ -n "\${${1}:-}" ]] && return 0 2>/dev/null || exit 0
+[[ -n "\${${1}:-}" ]] && { return 0 2>/dev/null || exit 0 }
 readonly ${guard_name}=1
 
 EOF
