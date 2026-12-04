@@ -4,12 +4,17 @@
 
 . ./str.sh
 . ./args.sh
+. ./file.sh
 
-get_file_name() {
-  check_arg_count -n get_file_name -eq 1 "$#" || return 1
+get_guard_name() {
+  check_arg_count -n get_guard_name -eq 1 "$#" || return 1
   #
-  local base=${1##*/}
-  echo "${base%%.*}"
+  [[ -z "$1" ]] && echo "get_guard_name : 'filename' can't be empty" >&2 && return 2
+  #
+  str_join -s _ \
+    "_$(str_constant_case "$1")" \
+    "$(head -c 10 /dev/urandom | base32)" \
+    "LOADED"
 }
 
 get_guard_script() {
@@ -17,7 +22,12 @@ get_guard_script() {
   #
   [[ -z "$1" ]] && echo "get_guard_script : guard_name is empty." >&2 && return 1
   #
-  str_join --sep '_' "$(str_constant_case "$1")" "$(head -c 10 /dev/urandom | base32)" "LOADED"
+  cat <<EOF
+# Auto-generated import guard
+[[ -n "\${${1}:-}" ]] && return 0 2>/dev/null || exit 0
+readonly ${guard_name}=1
+
+EOF
 }
 
 has_import_guard() {
