@@ -112,6 +112,6 @@ str_strip() {
 }
 #
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-  declare -a tab=(manger boire sauter)
-  str_join "$@" --ref "tab"
+  # declare -a tab=(manger boire sauter)
+  str_join "$@" #--ref tab
 fi
