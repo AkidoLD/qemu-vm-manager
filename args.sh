@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Auto-generated import guard
+# shellcheck disable=SC2317
+[[ -n "${_ARGS_BMG4MVHMEN5GDGEK_LOADED:-}" ]] && { return 0 2>/dev/null || exit 0; }
+readonly _ARGS_BMG4MVHMEN5GDGEK_LOADED=1
 #
 
 . ./str.sh

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+# Auto-generated import guard
+# shellcheck disable=SC2317
+[[ -n "${_STYLIZE_6K3ZBLAFGZTUPAEW_LOADED:-}" ]] && { return 0 2>/dev/null || exit 0; }
+readonly _STYLIZE_6K3ZBLAFGZTUPAEW_LOADED=1
 #
 # Provide tools to colorize your shell
-
-[[ -n ${_SHCL_LOADED:-} ]] && return
-_SHCL_LOADED=1
 
 . ./args.sh
 
@@ -71,7 +72,7 @@ stylize() {
   while true; do
     case $1 in
       -h | --help)
-        _stylize__usage
+        _stylize__usage >&2
         return 0
         ;;
       -c | --color)
