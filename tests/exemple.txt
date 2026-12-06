@@ -1,6 +1,0 @@
-# Configuration
-nom=ubuntu
-version=22
-   # commentaire indenté
-
-port=8080
