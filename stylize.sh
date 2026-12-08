@@ -6,8 +6,8 @@ readonly _STYLIZE_6K3ZBLAFGZTUPAEW_LOADED=1
 #
 # Provide tools to colorize your shell
 
-. ./args.sh
 . ./color.sh
+. ./str.sh
 
 readonly -A STYLE=(
   [bold]="1"
@@ -41,14 +41,10 @@ EOF
 }
 
 stylize() {
-  check_arg_count -n stylize -gt 0 "$#" || return 1
-  #
   local parsed
   parsed=$(getopt -o "c:g:uibrh" -l "color:,background:,underline,italic,bold,rod,help" -n stylize -- "$@") || return 1
   #
   eval set -- "$parsed"
-  #
-  local -A opts
   #
   local -a style_to_apply
   while true; do
@@ -95,11 +91,24 @@ stylize() {
     #
   done
   #
-  check_arg_count -n stylize -eq 1 "$#" || return 1
-
+  if (($# == 0)); then
+    echo "stylize : No message passed"
+    return 1
+  elif (($# > 1)); then
+    echo "stylize : only on message is allowed."
+    return 1
+  fi >&2
+  #
   printf '%b' "\033[$(str_join -s ';' "${style_to_apply[@]}")m$1\033[0m"
 }
 
+# set_style(){
+
+# }
+
+# reset_style(){
+
+# }
 #
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   stylize "$@"
