@@ -1,6 +1,9 @@
 # Provide colors many colors and style
+# Auto-generated import guard
+# shellcheck disable=SC2317
+[[ -n "${_COLOR_X3JAATMT5ODLA37D_LOADED:-}" ]] && { return 0 2>/dev/null || exit 0; }
+readonly _COLOR_X3JAATMT5ODLA37D_LOADED=1
 
-# shellcheck disable=2034
 readonly -A COLORS=(
   [black]="30"
   [red]="31"
@@ -84,3 +87,29 @@ readonly -A BACKGROUND=(
   [light_gray]="48;5;250"
   [dark_gray]="48;5;238"
 )
+
+# Get color ANSI code
+color_to_ansi() {
+  if (($# != 1)); then
+    echo "color_to_ansi : only 1 argument accept. " >&2
+    return 1
+  elif [[ ! -v COLORS["$1"] ]]; then
+    echo "color '$1' is not registed. Try with other color." >&2
+    return 2
+  fi
+  #
+  printf '%s' "${COLORS["$1"]}"
+}
+
+# Get background color ANSI code
+bcolor_to_ansi() {
+  if (($# != 1)); then
+    echo "bcolor_to_ansi : only 1 argument accept. " >&2
+    return 1
+  elif [[ ! -v BACKGROUND["$1"] ]]; then
+    echo "background '$1' is not registed. Try with other color." >&2
+    return 2
+  fi
+  #
+  printf '%s' "${BACKGROUND["$1"]}"
+}
