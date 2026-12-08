@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Auto-generated import guard
+# shellcheck disable=SC2317
+[[ -n "${_FILE_TKKKSLDGTXIKHWWK_LOADED:-}" ]] && { return 0 2>/dev/null || exit 0; }
+readonly _FILE_TKKKSLDGTXIKHWWK_LOADED=1
 #
 # Provide helper for file manipulation
 

@@ -6,6 +6,7 @@ readonly _ARGS_BMG4MVHMEN5GDGEK_LOADED=1
 #
 
 . ./str.sh
+. ./message.sh
 
 check_arg_count() {
   local parsed
@@ -36,70 +37,79 @@ check_arg_count() {
         break
         ;;
       *)
-        echo "check_arg_count : '$1' is an invalid option" >&2
+        error -s check_arg_count "'$1' isn't a valid option" >&2
         return 2
         ;;
     esac
   done
   #
   if (($# == 0)); then
-    echo "check_arg_count : No arg number passed" >&2
+    error -s check_arg_count "No arg number passed"
     return 2
   elif (($# > 1)); then
-    echo "'check_arg_count' wait only 1 parameter." >&2
+    error -s check_arg_count "Wait only 1 parameter."
     return 2
   else
-    [[ ! "$1" =~ ^[0-9]+$ ]] && echo "check_arg_count : $1 is not a number" && return 1
-  fi
+    if [[ ! "$1" =~ ^[0-9]+$ ]]; then
+      error -s check_arg_count "$1 is not a number"
+      return 1
+    fi
+  fi >&2
 
   #
-  [[ -z ${name:-} ]] && echo "check_arg_count : -n or --name option is required" >&2 && return 5
+  if [[ -z ${name:-} ]]; then
+    error -s check_arg_count "-n or --name option is required" >&2
+    return 5
+  fi
   #
   show_msg() {
-    check_arg_count -n show_msg -eq 1 "$#" || return 1
+    if (($# != 1)); then
+      error -s show_msg "only 1 argument is allowed." >&2
+      return 1
+    fi
     #
-    echo -e "$name : ${message:-$1}"
+    error -s "$name" "${message:-$1}"
   }
   #
   case ${#opts[@]} in
     0)
-      echo "check_arg_count : No operator was passed." >&2
-      return 5
+      error -s check_arg_count "No operator was passed."
+      return 1
       ;;
     1)
       if [[ -v opts[eq] ]]; then
         (($1 == opts[eq])) && return
-        show_msg "only 1 argument is expected. $1 passed." >&2
+        show_msg "only 1 argument is expected. $1 passed."
         return 1
       elif [[ -v opts[ne] ]]; then
         (($1 != opts[ne])) && return
-        show_msg "$1 isn't a valid number of parameter.}" >&2
+        show_msg "$1 isn't a valid number of parameter.}"
         return 1
       elif [[ -v opts[lt] ]]; then
         (($1 < opts[lt])) && return
-        show_msg "argument number must be less than ${opts[lt]}. $1 passed." >&2
+        show_msg "argument number must be less than ${opts[lt]}. $1 passed."
         return 1
       elif [[ -v opts[gt] ]]; then
         (($1 > opts[gt])) && return
-        show_msg "argument number must be great than ${opts[gt]}. $1 passed." >&2
+        show_msg "argument number must be great than ${opts[gt]}. $1 passed."
         return 1
       else
-        echo "check_arg_count : ${!opts[*]} is an invalid." >&2
+        echo "check_arg_count : ${!opts[*]} is an invalid."
         return 1
       fi
       ;;
     *)
       if [[ ${#opts[@]} == 2 && -v opts[lt] && -v opts[gt] ]]; then
         (($1 < opts[lt] && $1 > opts[gt])) && return
-        show_msg "argument number must be between ${opts[gt]} and ${opts[lt]}. $1 passed" >&2
+        show_msg "argument number must be between ${opts[gt]} and ${opts[lt]}. $1 passed"
         return 1
       else
-        echo "check_arg_count : only 'gt' and 'lt' can be used together." >&2
-        echo "( $(str_join -s ' ,' "${!opts[@]}") ) are not compatible. " >&2
+        echo "check_arg_count : only 'gt' and 'lt' can be used together."
+        echo "( $(str_join -s ' ,' "${!opts[@]}") ) are not compatible. "
         return 1
       fi
       ;;
-  esac
+  esac >&2
   #
 }
 

@@ -3,9 +3,6 @@
 # shellcheck disable=SC2317
 [[ -n "${_STR_DCJWJZTDHXTLRNXM_LOADED:-}" ]] && { return 0 2>/dev/null || exit 0; }
 readonly _STR_DCJWJZTDHXTLRNXM_LOADED=1
-[[ -n ${_STR_ESZE5F6K3VWMU3H4_LOADED:-} ]] && return
-_STR_ESZE5F6K3VWMU3H4_LOADED=1
-#
 
 # Provide helpers for string formating
 #
