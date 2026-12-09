@@ -19,8 +19,48 @@ source "${PROJECT_ROOT}/config.sh"
 source "${PROJECT_ROOT}/lib/args.sh"
 source "${PROJECT_ROOT}/lib/message.sh"
 
-qemu_vm_create() {
+qemu_create_vm() {
   :
+}
+
+qemu_create_vd() {
+  :
+}
+
+qemu_vm_create() {
+  local parsed
+  parsed=$(getopt -n qemu_vm_create -o '+h' -l 'help' -- "$@") || return 1
+  eval set -- "$parsed"
+  #
+  while true; do
+    case "$1" in
+      -h | --help)
+        message -s qemu_vm_create "qemu-vm-mng help will displayed here" >&2
+        return
+        ;;
+      --)
+        shift
+        break
+        ;;
+      *)
+        error -s qemu_vm_create "'$1' isn't a valid option" >&2
+        return 1
+        ;;
+    esac
+  done
+  #
+  if [[ -z ${1:-} ]]; then
+    error -s qemu_vm_create "No action to execute. What do you want to create ?"
+    return 1
+  fi
+  #
+  local action="$1"
+  shift
+  #
+  case "$action" in
+    vm | virtual-machine) ;;
+    vd | virtual-disk) ;;
+  esac
 }
 
 qemu_vm_delete() {
