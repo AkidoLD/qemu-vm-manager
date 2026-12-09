@@ -7,9 +7,11 @@
 readonly _MESSAGE_3SWYQNW2P5IZUQDP_LOADED=1
 #
 #
-. ./color.sh
-. ./stylize.sh
-. ./str.sh
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  source ./color.sh
+  source ./stylize.sh
+  source ./str.sh
+fi
 
 readonly -A MSG_TYPE_COLOR=(
   [info]=bright_blue

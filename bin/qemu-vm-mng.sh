@@ -9,9 +9,15 @@ readonly _QEMU_VM_MNG_OOFNRJBKHEREP6CU_LOADED=1
 # - Show and edit qemu vm configuration
 # - Set a defaut launched qemu vms
 
-. ./config.sh
-. ./args.sh
-. ./message.sh
+set -euo pipefail
+
+# Resolve path
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+PROJECT_ROOT="$(dirname -- "$(dirname -- "$SCRIPT_PATH")")"
+
+source "${PROJECT_ROOT}/config.sh"
+source "${PROJECT_ROOT}/lib/args.sh"
+source "${PROJECT_ROOT}/lib/message.sh"
 
 qemu_vm_create() {
   :

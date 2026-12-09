@@ -6,6 +6,11 @@ readonly _FILE_TKKKSLDGTXIKHWWK_LOADED=1
 #
 # Provide helper for file manipulation
 
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  source ./args.sh
+fi
+
+#
 get_file_name() {
   check_arg_count -n get_file_name -eq 1 "$#" || return 1
   #

@@ -6,8 +6,10 @@ readonly _STYLIZE_6K3ZBLAFGZTUPAEW_LOADED=1
 #
 # Provide tools to colorize your shell
 
-. ./color.sh
-. ./str.sh
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  source ./color.sh
+  source ./str.sh
+fi
 
 readonly -A STYLE=(
   [bold]="1"

@@ -5,9 +5,12 @@
 readonly _ARGS_BMG4MVHMEN5GDGEK_LOADED=1
 #
 
-. ./str.sh
-. ./message.sh
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  . ./str.sh
+  . ./message.sh
+fi
 
+#
 check_arg_count() {
   local parsed
   parsed=$(getopt -a -o "n:m:" -l "gt:,lt:,eq:,ne:,name:,message:" -n "check_arg_count" -- "$@") || return 1

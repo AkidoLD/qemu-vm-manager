@@ -5,14 +5,17 @@
 readonly _ADD_IMPORT_GUARD_2KAWMFXYP5BM43VQ_LOADED=1
 #
 # Perform the insertion of a import guard if not set
+set -euo pipefail
 
-. ./str.sh
-. ./args.sh
-. ./file.sh
-. ./stylize.sh
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+PROJECT_ROOT="$(dirname -- "$(dirname -- "$SCRIPT_PATH")")"
 
-set -o pipefail
-set -e
+. "${PROJECT_ROOT}/lib/str.sh"
+. "${PROJECT_ROOT}/lib/args.sh"
+. "${PROJECT_ROOT}/lib/file.sh"
+. "${PROJECT_ROOT}/lib/stylize.sh"
+. "${PROJECT_ROOT}/lib/color.sh"
+
 #
 readonly GUARD_NAME_RGEX='[[:alnum:]_]+LOADED'
 
@@ -178,7 +181,7 @@ add_import_guard() {
   #
   check_arg_count -n add_import_guard -m "No file passed" -gt 0 "$#" || return 1
   #
-  local -a already_guarded
+  local -a already_guarded=()
   #
   for file in "$@"; do
     local path
@@ -199,7 +202,7 @@ add_import_guard() {
     # Retrieve existants guards of the file
     guards=$(recover_guards "$path") || return 1
     #
-    local -a guards_list
+    local -a guards_list=()
     mapfile -t guards_list < <(printf '%s' "$guards")
     #
     if ((${#guards_list[@]})); then
@@ -216,7 +219,7 @@ add_import_guard() {
       continue
     fi
   done
-  ((${#already_guarded[@]})) &&
+  (("${#already_guarded[@]}")) &&
     {
       echo "The following files already have an $(stylize -b -c yellow import-guard) :"
       for file in "${already_guarded[@]}"; do
