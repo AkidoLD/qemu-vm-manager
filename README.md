@@ -28,7 +28,7 @@ This software require **[qemu](https://www.qemu.org/)** installed on your comput
 
 After that, install the tool on your machine with:
 ```bash
-chmox -x install.sh
+chmod -x install.sh
 ./install.sh
 ```
 Your can now use the command `qemu-vm-mng [OPTION, ...] ACTION [OPTION, ...]`.
