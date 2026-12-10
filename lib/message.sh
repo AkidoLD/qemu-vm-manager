@@ -88,8 +88,8 @@ message() {
   #
   local type_color=${MSG_TYPE_COLOR[$type]}
 
-  stylize -b -c "$type_color" "[ $sender ] : "
-  echo "$message"
+  stylize -b -c "$type_color" "[ $sender ]"
+  echo " : $message"
 }
 
 error() {
