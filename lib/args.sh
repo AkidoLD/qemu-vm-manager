@@ -8,12 +8,14 @@ readonly _ARGS_BMG4MVHMEN5GDGEK_LOADED=1
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   . ./str.sh
   . ./message.sh
+  . ./stylize.sh
+  . ./color.sh
 fi
 
 #
 check_arg_count() {
   local parsed
-  parsed=$(getopt -a -o "n:m:" -l "gt:,lt:,eq:,ne:,name:,message:" -n "check_arg_count" -- "$@") || return 1
+  parsed=$(getopt -a -o "n:m:" -l "gt:,lt:,eq:,ne:,name:,message:" -n "check_arg_count" -- "$@") || return 2
   #
   eval set -- "$parsed"
   #
@@ -55,19 +57,19 @@ check_arg_count() {
   else
     if [[ ! "$1" =~ ^[0-9]+$ ]]; then
       error -s check_arg_count "$1 is not a number"
-      return 1
+      return 2
     fi
   fi >&2
 
   #
   if [[ -z ${name:-} ]]; then
-    error -s check_arg_count "-n or --name option is required" >&2
-    return 5
+    error -s check_arg_count "No $(stylize -b -c bright_blue name) found. Use -n or --name for set it." >&2
+    return 1
   fi
   #
-  show_msg() {
+  show_error() {
     if (($# != 1)); then
-      error -s show_msg "only 1 argument is allowed." >&2
+      error -s show_error "only 1 argument is allowed." >&2
       return 1
     fi
     #
@@ -82,29 +84,29 @@ check_arg_count() {
     1)
       if [[ -v opts[eq] ]]; then
         (($1 == opts[eq])) && return
-        show_msg "only 1 argument is expected. $1 passed."
+        show_error "only 1 argument is expected. $1 passed."
         return 1
       elif [[ -v opts[ne] ]]; then
         (($1 != opts[ne])) && return
-        show_msg "$1 isn't a valid number of parameter.}"
+        show_error "$1 isn't a valid number of parameter.}"
         return 1
       elif [[ -v opts[lt] ]]; then
         (($1 < opts[lt])) && return
-        show_msg "argument number must be less than ${opts[lt]}. $1 passed."
+        show_error "argument number must be less than ${opts[lt]}. $1 passed."
         return 1
       elif [[ -v opts[gt] ]]; then
         (($1 > opts[gt])) && return
-        show_msg "argument number must be great than ${opts[gt]}. $1 passed."
+        show_error "argument number must be great than ${opts[gt]}. $1 passed."
         return 1
       else
-        echo "check_arg_count : ${!opts[*]} is an invalid."
+        error -s check_arg_count "${!opts[*]} is an invalid."
         return 1
       fi
       ;;
     *)
       if [[ ${#opts[@]} == 2 && -v opts[lt] && -v opts[gt] ]]; then
         (($1 < opts[lt] && $1 > opts[gt])) && return
-        show_msg "argument number must be between ${opts[gt]} and ${opts[lt]}. $1 passed"
+        show_error "argument number must be between ${opts[gt]} and ${opts[lt]}. $1 passed"
         return 1
       else
         echo "check_arg_count : only 'gt' and 'lt' can be used together."
@@ -117,5 +119,11 @@ check_arg_count() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  check_arg_count "$@"
+  launch="$1"
+  shift
+  #
+  case "$launch" in
+    check_arg_count) check_arg_count "$@" ;;
+    *) echo "No function named '$launch'." && exit 1 ;;
+  esac
 fi
