@@ -23,6 +23,8 @@ check_arg_count() {
   local message
   local -A opts
   #
+  if ((${#FUNCNAME[@]} > 1)); then name="${FUNCNAME[1]}"; fi
+  #
   while true; do
     case $1 in
       -n | --name)
