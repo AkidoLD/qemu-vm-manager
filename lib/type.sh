@@ -44,6 +44,39 @@ check_type() {
   [[ "$2" =~ ${_TYPE_CHECK_REGEX["$1"]} ]]
 }
 
+is_defined() {
+  check_arg_count -eq 1 $# || return 2
+  if declare -p "$1" &>/dev/null; then return 0; fi
+  return 1
+}
+
+is_map() {
+  check_arg_count -eq 1 $# || return 2
+  #
+  if ! is_defined "$1"; then
+    error -s is_map "'$1' isn't defined" >&2
+    return 2
+  fi
+  #
+  local -n map_ref="$1"
+  #
+  [[ "${map_ref@a}" == A ]]
+}
+
+is_array() {
+  check_arg_count -eq 1 $# || return 2
+  #
+  if ! is_defined "$1"; then
+    error -s is_map "'$1' isn't defined" >&2
+    return 2
+  fi
+  #
+  local -n array_ref="$1"
+  #
+  [[ "${array_ref@a}" == a ]]
+}
+
+#
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   check_type "$@"
 fi
