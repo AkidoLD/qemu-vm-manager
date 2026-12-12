@@ -148,36 +148,17 @@ map_attr_def() {
   local -n map_ref="$map_name"
 
   #Retrieve data
-  local -a data
-  IFS=':' read -ra data <<<"$attr_def"
-  if ! check_arg_count -gt 0 -lt 4 -m "$(stylize -b -c blue "'$attr_def'") isn't a valid attribute definition format." "${#data[@]}"; then
-    return 2
-  elif [[ -z "${data[0]}" ]]; then
-    echo "No attribut name found on '$attr_def'"
-    return 2
-  fi >&2
-  #
-  local attr="${data[0]}"
-  local attr_type=str
-  local is_req=1
-  #
-  local data_size="${#data[@]}"
-  #
-  if ((data_size == 2)); then
-    if [[ -z "${data[1]}" ]]; then
-      is_req=0
-    else
-      attr_type="${data[1]}"
-    fi
-  elif ((data_size == 3)); then
-    if [[ -n "${data[1]}" ]]; then
-      error -s fill_map "'$attr_def' isn't a valid attribut definition." >&2
-      return 1
-    fi
-    #
-    is_req=0
-    attr_type="${data[2]}"
+  if ! validate_attr_def "$attr_def"; then
+    error -s map_attr_def "'$attr_def' isn't a valid attribut definition format." >&2
+    return 1
   fi
+  #
+  local attr_name="${BASH_REMATCH[1]}"
+  local attr_type="${BASH_REMATCH[4]:-str}"
+  #
+  local is_req=1
+  [[ "${BASH_REMATCH[3]:-}" == '::' ]] && is_req=0
+  #
   #
   if ! is_valid_type "$attr_type"; then
     error -s fill_map "'$attr_type' isn't a valid type." >&2
