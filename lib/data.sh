@@ -166,7 +166,7 @@ map_attr_def() {
   fi
 
   # Fill the map with retrieve data
-  map_ref['attr']="$attr"
+  map_ref['name']="$attr_name"
   map_ref['is_req']="$is_req"
   map_ref['type']="$attr_type"
 }
@@ -238,18 +238,18 @@ fill_map() {
       return 1
     fi
     #
-    local attr="${attr_data['attr']}"
+    local attr_name="${attr_data['name']}"
     local attr_type="${attr_data['type']}"
     local is_req="${attr_data['is_req']}"
     #
-    if [[ -v map_ref["$attr"] ]] && ((!override)); then continue; fi
+    if [[ -v map_ref["$attr_name"] ]] && ((!override)); then continue; fi
     #
     local value
-    printf '%s' "- $attr ( $attr_type ): "
+    printf '%s' "- $attr_name ( $attr_type ): "
     read -r value
     #
     if [[ -z "$value" && "$is_req" == 1 ]]; then
-      error -s fill_map "attribut '$attr'  value is required."
+      error -s fill_map "attribut '$attr_name'  value is required."
       return 1
     elif [[ -n "$value" ]] && ! check_type "$attr_type" "$value"; then
       error -s fill_map "'$value' isn't a '$attr_type'"
@@ -257,7 +257,7 @@ fill_map() {
     fi >&2
     #
     #
-    map_ref["$attr"]="$value"
+    map_ref["$attr_name"]="$value"
   done
 }
 
