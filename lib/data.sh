@@ -13,6 +13,20 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   source ./args.sh
 fi
 
+readonly _ATTR_DEF_REGEX='^([[:alpha:]][[:alnum:]-]*)((:{1,2})([[:alpha:]]+)?)?$'
+
+validate_attr_def() {
+  if ((!$#)); then
+    error -s validate_attr_def "No attribut definition de validate"
+    return 1
+  elif (($# > 1)); then
+    error -s validate_attr_def "only the attribut definition you want to validate is allowed."
+    return 1
+  fi >&2
+  #
+  [[ "$1" =~ $_ATTR_DEF_REGEX ]]
+}
+
 # Helper to build an attribut definition
 new_attr_def() {
   check_arg_count -gt 0 -m "No arguments passed" $# || return 1
