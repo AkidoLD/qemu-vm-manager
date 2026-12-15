@@ -60,7 +60,7 @@ is_map() {
   #
   local -n map_ref="$1"
   #
-  [[ "${map_ref@a}" == A ]]
+  [[ "${map_ref@a}" =~ ^A.* ]]
 }
 
 is_array() {
@@ -73,7 +73,13 @@ is_array() {
   #
   local -n array_ref="$1"
   #
-  [[ "${array_ref@a}" == a ]]
+  [[ "${array_ref@a}" =~ ^a.* ]]
+}
+
+is_funct() {
+  check_arg_count -eq 1 $# || return 1
+  #
+  [[ "$(type -t "$1")" == 'function' ]]
 }
 
 #
