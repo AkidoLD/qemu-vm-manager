@@ -56,7 +56,7 @@ str_contains() {
 str_start_with() {
   ((${#@} != 2)) && echo "'str_start_with' expect 2 arguments" >&2 && return 1
   #
-  [[ "$2" == "$1"* ]] && return
+  [[ "$2" =~ ^$1.+ ]] && return
   return 1
 }
 
