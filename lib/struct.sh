@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Auto-generated import guard
 # shellcheck disable=SC2317
-[[ -n "${_DATA_Z2OC44FRDUSRSRTJ_LOADED:-}" ]] && { return 0 2>/dev/null || exit 0; }
-readonly _DATA_Z2OC44FRDUSRSRTJ_LOADED=1
+[[ -n "${_STRUCT_OFS2WI3JSW3Y4LUA_LOADED:-}" ]] && { return 0 2>/dev/null || exit 0; }
+readonly _STRUCT_OFS2WI3JSW3Y4LUA_LOADED=1
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   source ./message.sh
@@ -11,6 +11,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   source ./str.sh
   source ./stylize.sh
   source ./args.sh
+  source ./map.sh
 fi
 
 readonly _ATTR_DEF_REGEX='^([[:alpha:]][[:alnum:]-]*)((:{1,2})([[:alpha:]]+)?)?$'
@@ -36,7 +37,7 @@ new_attr_def() {
   #
   local name
   local type
-  local is_req=1
+  local is_req
   #
   eval set -- "$parsed"
   while true; do
@@ -64,16 +65,12 @@ new_attr_def() {
     esac
   done
   #
-  if [[ -z "$type" ]] && (($# >= 2)); then
-    type="$1"
-    shift
-  fi
+  if (($#)) && [[ -z "$name" ]]; then name="$1" && shift; fi
+  if (($#)) && [[ -z "$type" ]]; then type="$1" && shift; fi
   : "${type:=str}"
   #
-  if (($#)) && [[ -z "$name" ]]; then
-    name="$1"
-    shift
-  fi
+  if (($#)) && [[ -z "$is_req" ]]; then is_req="$1" && shift; fi
+  : "${is_req:=1}"
   #
   if (($#)); then
     error -s new_attr_def "To many arguments passed."
@@ -161,7 +158,7 @@ map_attr_def() {
   #
   #
   if ! is_valid_type "$attr_type"; then
-    error -s fill_map "'$attr_type' isn't a valid type." >&2
+    error -s fill_struct "'$attr_type' isn't a valid type." >&2
     return 1
   fi
 
@@ -171,38 +168,48 @@ map_attr_def() {
   map_ref['type']="$attr_type"
 }
 
-# fill_map
+# init_struct
 #
-# Allow to fill a map by recover each argument value
+# Allow to fill a structure while validating each attribute value
 #
-# Values are obtained by reading `&0` (key=value) or
+# USAGE:
+# init_struct OPTION... VALUE...
+# Use `new_attr_def` for build an attribute definition
 #
-# Parameters:
-# - -m / --map or the first parameter: The map where the data will be stored
-# - The remaining arguments are the data to load
+# OPTIONS:
+# - -s / --struct-def : It represente the definition of this structure
+# - -m / --map : The map where the data will be stored
+# - -g / --getter : a function that will be called for get an attribute value if
+#    it wasn't passed in parameters. 3 values was passed on this function :
+#    - (1) the name of the attribute
+#    - (2) the type of the attribute
+#    - (3) if the attribut is optional
 #
-# Arguments
-# You can define the type of an attribute by placing `:` next by the type of
-# the value your need. Ex : fill_map -i -m user_data name:str age:int password:alnum
-# You can also define the value optional by putting `::` after the value name
-# Ex : fill_map -i data name:str birth_date::str
-# If no value type are passed, the default type is `str`
-fill_map() {
-  local parsed
-  parsed=$(getopt -n fill_map -o 'm:o' -l 'map:,override' -- "$@") || return 2
+# FLAGS:
+#
+init_struct() {
+  check_arg_count -gt 0 -m "No argument passed." $# || return
   #
-  local -n map_ref
-  local override=0
+  local parsed
+  parsed="$(getopt -n init_struct -o 's:m:g:' -l 'struct-def:,map:,getter:' -- "$@")" || return 1
+  #
+  local struct_def_name
+  local map_name
+  local getter
   #
   eval set -- "$parsed"
   while true; do
     case "$1" in
-      -o | --override)
-        override=1
-        shift
+      -s | --struct-def)
+        struct_def_name="$2"
+        shift 2
+        ;;
+      -g | --getter)
+        getter="$2"
+        shift 2
         ;;
       -m | --map)
-        map_ref="$2"
+        map_name="$2"
         shift 2
         ;;
       --)
@@ -210,63 +217,96 @@ fill_map() {
         break
         ;;
       *)
-        error -s fill_map "'$1' isn't a valid option." >&2
-        return 2
+        error -s init_struct "'$1' isn't a valid option" >&2
+        return 1
         ;;
     esac
   done
   #
-  if [[ -z ${map_ref:-} && $# -gt 0 ]]; then map_ref="$1" && shift; fi
-  if [[ -z ${!map_ref:-} ]]; then
-    error -s fill_map "No map to fill."
-    return 2
-  elif ! is_defined "${!map_ref}"; then
-    error -s fill_map "the map '${!map_ref}' was not found"
-    return 2
-  elif [[ "${map_ref@a}" != A ]]; then
-    error -s fill_map "'${!map_ref} isn't a map."
-    return 2
+  if [[ "${1:-}" == -- ]]; then shift; fi
+
+  # Arguments checking
+  if [[ -z "${struct_def_name:-}" ]]; then
+    error -s init_struct "No structure definition passed."
+    return 1
+  elif ! is_defined "${struct_def_name:-}"; then
+    error -s init_struct "'$struct_def_name' isn't defined"
+    return 1
+  elif ! is_array "${struct_def_name:-}"; then
+    error -s init_struct "'$struct_def_name' isn't a array."
+    return 1
+  elif [[ -z "${map_name:-}" ]]; then
+    error -s init_struct "No map to fill."
+    return 1
+  elif ! is_defined "${map_name:-}"; then
+    error -s init_struct "'$map_name' isn't defined"
+    return 1
+  elif ! is_map "${map_name:-}"; then
+    error -s init_struct "'$map_name' isn't a map"
+    return 1
+  elif [[ -n "${getter:-}" ]] && ! is_funct "$getter"; then
+    error -s init_struct "'$getter' isn't a function"
+    return 1
   fi >&2
   #
-  check_arg_count -gt 0 -m "No attribut to recover." "$#" || return 2
+  local -A mapped_opt=()
+  map_opt mapped_opt "$@" || return 1
   #
-  for attr_def in "$@"; do
-    # If the value is already define, skip it if override is disable
+  local -n struct_def_ref="$struct_def_name"
+  local -n map_ref="$map_name"
+  #
+  local attr_def
+  for attr_def in "${struct_def_ref[@]}"; do
     local -A attr_data
-    if ! map_attr_def attr_data "$attr_def"; then
-      error -s fill_map "Failed to parse '$attr_def'." >&2
-      return 1
-    fi
+    map_attr_def attr_data "$attr_def" || return 1
     #
+    local value=''
     local attr_name="${attr_data['name']}"
     local attr_type="${attr_data['type']}"
     local is_req="${attr_data['is_req']}"
     #
-    if [[ -v map_ref["$attr_name"] ]] && ((!override)); then continue; fi
-    #
-    local value
-    printf '%s' "- $attr_name ( $attr_type ): "
-    read -r value
+    if [[ -v mapped_opt["$attr_name"] ]]; then
+      value="${mapped_opt["$attr_name"]}"
+    else
+      value="$(getter "$attr_name" "$attr_type" "$is_req")"
+    fi
     #
     if [[ -z "$value" && "$is_req" == 1 ]]; then
       error -s fill_map "attribut '$attr_name'  value is required."
       return 1
     elif [[ -n "$value" ]] && ! check_type "$attr_type" "$value"; then
-      error -s fill_map "'$value' isn't a '$attr_type'"
+      error -s init_struct "'$attr_name' must be a $attr_type. '$(stylize -b -c violet "$value")' passed."
       return 1
-    fi >&2
-    #
+    fi
     #
     map_ref["$attr_name"]="$value"
   done
+  #
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  declare -A map=(
-    [surname]="Alex"
+  declare -A user_data=()
+  readonly -a user_struct_def=(
+    "$(new_attr_def name str)"
+    "$(new_attr_def surname str 0)"
+    "$(new_attr_def age int)"
+    "$(new_attr_def size float 1)"
+    "$(new_attr_def weight float 0)"
   )
-  fill_map map "$(new_attr_def name)" surname::str age:int size::float "$(new_attr_def -o -t float weight)" "$@" || exit 1
-  for k in "${!map[@]}"; do
-    echo "$k -> ${map["$k"]}"
+  #
+  getter() {
+    local c_req='-'
+    (($3)) && c_req='?'
+    #
+    printf '(%s) %s ( %s ): ' "$c_req" "$1" "$2" >&2
+    local value
+    read -r value
+    #
+    printf '%s' "$value"
+  }
+  #
+  init_struct -s user_struct_def -m user_data -g getter -- --name Akido --weight 70.5 || exit 1
+  for k in "${!user_data[@]}"; do
+    echo "$k -> ${user_data[$k]}"
   done
 fi
