@@ -8,6 +8,7 @@ readonly _FILE_TKKKSLDGTXIKHWWK_LOADED=1
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   source ./args.sh
+  source ./str.sh
 fi
 
 #
@@ -18,9 +19,22 @@ get_file_name() {
   echo "${base%%.*}"
 }
 
+file_ext() {
+  check_arg_count -eq 1 $# || return 1
+  #
+  printf '%s' "${1##*.}"
+}
+
 file_exist() {
   check_arg_count -n file_exist -eq 1 "$#" || return 1
   #
   [[ -e "$1" ]] && return 0
   return 1
+}
+
+normalize_filename() {
+  check_arg_count -eq 1 $# || return 1
+  #
+  str_lower "$(str_unaccent "$(str_strip "$1")")" |
+    sed 's/[[:space:]]\+/-/g'
 }

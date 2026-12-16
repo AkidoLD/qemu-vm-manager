@@ -35,9 +35,9 @@ new_attr_def() {
   local parsed
   parsed=$(getopt -n new_attr_def -o 'n:t:o' -l 'name:,type:,optional' -- "$@") || return 1
   #
-  local name
-  local type
-  local is_req
+  local name=''
+  local type=''
+  local is_req=''
   #
   eval set -- "$parsed"
   while true; do
@@ -131,7 +131,7 @@ map_attr_def() {
   elif [[ -z "${attr_def}" ]]; then
     error -s map_attr_def "No attribut def to map."
     return 1
-  elif [[ -z "${map_name}" ]]; then
+  elif [[ -z "${map_name:-}" ]]; then
     error -s map_attr_def "No map to fill."
     return 1
   elif ! is_defined "$map_name"; then
@@ -168,6 +168,31 @@ map_attr_def() {
   map_ref['type']="$attr_type"
 }
 
+ask_attr_val() {
+  check_arg_count -eq 3 -m "the attribut name, type and is_req are all required in this order." $# || return 1
+  #
+  local is_req="$3"
+  local req_color=violet
+  local req_c='-'
+  #
+  if ((is_req)); then
+    req_color=bright_red
+    req_c='?'
+  fi
+  #
+  local name_str="$1"
+  local type_str
+  local req_str
+  #
+  type_str="$(stylize -b -c bright_yellow "$2")"
+  req_str="$(stylize -b -c "$req_color" "$req_c")"
+  #
+  printf '(%s) %s < %s > : ' "$req_str" "$name_str" "$type_str" >&2
+  local val
+  read -r val
+  #
+  printf '%s' "$val"
+}
 # init_struct
 #
 # Allow to fill a structure while validating each attribute value
@@ -268,7 +293,7 @@ init_struct() {
     if [[ -v mapped_opt["$attr_name"] ]]; then
       value="${mapped_opt["$attr_name"]}"
     else
-      value="$(getter "$attr_name" "$attr_type" "$is_req")"
+      value="$($getter "$attr_name" "$attr_type" "$is_req")"
     fi
     #
     if [[ -z "$value" && "$is_req" == 1 ]]; then
@@ -305,7 +330,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     printf '%s' "$value"
   }
   #
-  init_struct -s user_struct_def -m user_data -g getter -- --name Akido --weight 70.5 || exit 1
+  init_struct -s user_struct_def -m user_data -g ask_attr_val -- --name Akido --weight 70.5 || exit 1
   for k in "${!user_data[@]}"; do
     echo "$k -> ${user_data[$k]}"
   done

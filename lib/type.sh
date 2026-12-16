@@ -46,34 +46,31 @@ check_type() {
 
 is_defined() {
   check_arg_count -eq 1 $# || return 2
-  if declare -p "$1" &>/dev/null; then return 0; fi
-  return 1
+  declare -p "$1" &>/dev/null
 }
 
 is_map() {
   check_arg_count -eq 1 $# || return 2
   #
-  if ! is_defined "$1"; then
+  local decl
+  if ! decl=$(declare -p "$1" 2>/dev/null); then
     error -s is_map "'$1' isn't defined" >&2
     return 2
   fi
   #
-  local -n map_ref="$1"
-  #
-  [[ "${map_ref@a}" =~ ^A.* ]]
+  [[ "$decl" =~ ^declare\ -[[:alpha:]]*A ]]
 }
 
 is_array() {
   check_arg_count -eq 1 $# || return 2
   #
-  if ! is_defined "$1"; then
-    error -s is_map "'$1' isn't defined" >&2
+  local decl
+  if ! decl=$(declare -p "$1" 2>/dev/null); then
+    error -s is_array "'$1' isn't defined" >&2
     return 2
   fi
   #
-  local -n array_ref="$1"
-  #
-  [[ "${array_ref@a}" =~ ^a.* ]]
+  [[ "$decl" =~ ^declare\ -[[:alpha:]]*a ]]
 }
 
 is_funct() {
