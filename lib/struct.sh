@@ -263,10 +263,10 @@ init_struct() {
   elif [[ -z "${map_name:-}" ]]; then
     error -s init_struct "No map to fill."
     return 1
-  elif ! is_defined "${map_name:-}"; then
+  elif ! is_defined "$map_name"; then
     error -s init_struct "'$map_name' isn't defined"
     return 1
-  elif ! is_map "${map_name:-}"; then
+  elif ! is_map "$map_name"; then
     error -s init_struct "'$map_name' isn't a map"
     return 1
   elif [[ -n "${getter:-}" ]] && ! is_funct "$getter"; then
