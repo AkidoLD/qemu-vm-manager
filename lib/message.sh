@@ -9,14 +9,22 @@ readonly _MESSAGE_3SWYQNW2P5IZUQDP_LOADED=1
 #
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   source ./color.sh
-  source ./stylize.sh
+  source ./style.sh
   source ./str.sh
+  #
+  readonly -A MESSAGE_THEME_MAP=(
+    [error]="$(style_str -b -c bright_red)"
+    [info]="$(style_str -b -c bright_blue)"
+    [warn]="$(style_str -b -c orange)"
+  )
+  #
+  THEME_MAP=MESSAGE_THEME_MAP
 fi
 
-readonly -A MSG_TYPE_COLOR=(
-  [info]=bright_blue
-  [warn]=orange
-  [error]=bright_red
+readonly -A MSG_TYPE_STYLE=(
+  [error]='error'
+  [warn]='warn'
+  [info]='info'
 )
 
 #
@@ -30,10 +38,7 @@ message() {
       return 1
     fi
     #
-    {
-      stylize -b -c red "[ message ] : "
-      echo "$1"
-    } >&2
+    print_stl '%{error} : %s\n' 'message' "[ $1 ]" >&2
   }
   #
   local parsed
@@ -70,6 +75,7 @@ message() {
     esac
   done
   #
+  if [[ -z "${sender:-}" ]]; then sender="${FUNCNAME[1]:-}"; fi
   if [[ -z ${message:-} && $# -gt 0 ]]; then message="$1" && shift; fi
   #
   if (($#)); then
@@ -81,29 +87,28 @@ message() {
   elif [[ -z ${sender:-} ]]; then
     show_error "No sender passed. Use -s or --sender to define it."
     return 1
-  elif [[ ! -v MSG_TYPE_COLOR[$type] ]]; then
+  elif [[ ! -v MSG_TYPE_STYLE[$type] ]]; then
     show_error "'$type' isn't a valid message type"
     return 1
   fi >&2
   #
-  local type_color=${MSG_TYPE_COLOR[$type]}
-
-  stylize -b -c "$type_color" "[ $sender ]"
-  echo " : $message"
+  print_stl "%{$type} : %s\n" "[ $sender ]" "$message" >&2
 }
 
 error() {
-  message "$@" --error
+  message --error -s "${FUNCNAME[1]:-}" "$@"
 }
 
 warn() {
-  message "$@" --warn
+  message --warn -s "${FUNCNAME[1]:-}" "$@"
 }
 
 info() {
-  message "$@" --info
+  message --info -s "${FUNCNAME[1]:-}" "$@"
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-  message "$@"
+  message --info "Salut toi"
+  error -s error "Ceci est une erreur"
+  warn -s warning "Faite attention !!!"
 fi
