@@ -71,6 +71,13 @@ is_script() {
   check_arg_count -n is_script -eq 1 "$#" && [[ "$1" == *.sh ]]
 }
 
+is_shibang() {
+  check_arg_count -eq 1 $# || return 1
+  #
+  local regex='^#![[:space:]]*/usr/bin/env[[:space:]]+[[:alnum:]_-]+[[:space:]]*$'
+  [[ "$1" =~ $regex ]]
+}
+
 remove_guards() {
   check_arg_count -n remove_import_guard -gt 1 -m "not enought args\n.\tSyntaxe :\n\tremove_guards 'file_path' [guard, ...]" "$#" || return 1
   #
@@ -149,11 +156,14 @@ insert_import_guard() {
   local tmp_filename
   tmp_filename=$(gen_tmp_filename "$filename") || return 1
   #
-  {
+  if is_shibang "$(head -n1 "$1")"; then
     head -n1 "$1"
     printf '%s\n' "$guard_script"
     tail -n+2 "$1"
-  } >"$tmp_filename" || return 1
+  else
+    printf '%s\n' "$guard_script"
+    cat "$1"
+  fi >"$tmp_filename" || return 1
   #
   mv "$tmp_filename" "$1"
   chmod +x "$1"
