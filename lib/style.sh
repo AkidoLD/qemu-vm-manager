@@ -185,8 +185,7 @@ print_stl() {
         break
         ;;
       *)
-        stylize -b -c red "[ print_stl ]" >&2
-        echo "'$1' isn't a valid option" >&2
+        echo -e "$(style_str -b -c bright_red)[ print_stl ] : '$1' isn't a valid option" >&2
         return 1
         ;;
     esac
@@ -214,7 +213,7 @@ print_stl() {
   #
   for f in "${founded[@]}"; do
     if ! [[ "$f" =~ ^%\{([[:alnum:]-]+):?([^[:space:]\}]*)\}$ ]]; then
-      echo "[ print_stl ] : '$f' isn't a valid format" >&2
+      echo -e "$(style_str -b -c bright_red)[ print_stl ]$RESET_STL : '$f' isn't a valid format" >&2
       return 1
     fi
     #
@@ -222,7 +221,7 @@ print_stl() {
     local pf="${BASH_REMATCH[2]:-s}"
     #
     if [[ ! -v theme_ref["$style"] ]]; then
-      echo "[ print_stl ] : '$style' isn't a valid style." >&2
+      echo -e "$(style_str -b -c bright_red)[ print_stl ]$RESET_STL : style '$style' isn't defined." >&2
       return 1
     fi
     #

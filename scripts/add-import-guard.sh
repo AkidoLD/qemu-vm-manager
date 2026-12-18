@@ -16,8 +16,9 @@ source "${PROJECT_ROOT}/lib/file.sh"
 source "${PROJECT_ROOT}/lib/style.sh"
 source "${PROJECT_ROOT}/lib/color.sh"
 
+# shellcheck disable=2034
 readonly -A ADD_IMPORT_GUARD_THEME=(
-  [link]="$(style_str -bu -c violet)"
+  [link]="$(style_str -u -c violet)"
   [info]="$(style_str -u blue)"
   [important]="$(style_str -b yellow)"
 )
@@ -238,11 +239,11 @@ add_import_guard() {
   done
   (("${#already_guarded[@]}")) &&
     {
-      echo "The following files already have an $(stylize -b -c yellow import-guard) :"
+      print_stl 'The following files already have an %{important}\n' "$(stylize -b -c yellow import-guard) :"
       for file in "${already_guarded[@]}"; do
         print_stl -- '- %{link}\n' "$file"
       done
-      echo "Use $(stylize -bu -c blue -- "-o or --override") for replace them."
+      print_stl -- "Use %{info} for replace them.\n" '-o or --override'
     } >&2
   #
   return 0
