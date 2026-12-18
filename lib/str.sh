@@ -116,6 +116,15 @@ str_strip() {
   #
   printf '%s' "$s" | sed -E "s/^(${sep})+//; s/(${sep})+\$//"
 }
+
+str_escape() {
+  if (($# != 1)); then
+    echo "[ str ] : 1 argument is expected, the string you want to escape. '$#' passed." >&2
+    return 1
+  fi
+  #
+  printf '%s' "$1" | sed 's/[][\*^$.]/\\&/g'
+}
 #
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   # declare -a tab=(manger boire sauter)

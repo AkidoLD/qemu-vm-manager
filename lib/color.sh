@@ -89,9 +89,9 @@ readonly -A BACKGROUND=(
 )
 
 # Get color ANSI code
-color_to_ansi() {
+get_color() {
   if (($# != 1)); then
-    echo "color_to_ansi : only 1 argument accept. " >&2
+    echo "get_color : only 1 argument accept. " >&2
     return 1
   elif [[ ! -v COLORS["$1"] ]]; then
     echo "color '$1' is not registed. Try with other color." >&2
@@ -102,9 +102,9 @@ color_to_ansi() {
 }
 
 # Get background color ANSI code
-bcolor_to_ansi() {
+get_background() {
   if (($# != 1)); then
-    echo "bcolor_to_ansi : only 1 argument accept. " >&2
+    echo "get_background : only 1 argument accept. " >&2
     return 1
   elif [[ ! -v BACKGROUND["$1"] ]]; then
     echo "background '$1' is not registed. Try with other color." >&2

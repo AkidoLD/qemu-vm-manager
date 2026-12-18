@@ -10,13 +10,20 @@ set -euo pipefail
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 PROJECT_ROOT="$(dirname -- "$(dirname -- "$SCRIPT_PATH")")"
 
-. "${PROJECT_ROOT}/lib/str.sh"
-. "${PROJECT_ROOT}/lib/args.sh"
-. "${PROJECT_ROOT}/lib/file.sh"
-. "${PROJECT_ROOT}/lib/stylize.sh"
-. "${PROJECT_ROOT}/lib/color.sh"
+source "${PROJECT_ROOT}/lib/str.sh"
+source "${PROJECT_ROOT}/lib/args.sh"
+source "${PROJECT_ROOT}/lib/file.sh"
+source "${PROJECT_ROOT}/lib/style.sh"
+source "${PROJECT_ROOT}/lib/color.sh"
 
+readonly -A ADD_IMPORT_GUARD_THEME=(
+  [link]="$(style_str -bu -c violet)"
+  [info]="$(style_str -u blue)"
+  [important]="$(style_str -b yellow)"
+)
 #
+declare THEME_MAP=ADD_IMPORT_GUARD_THEME
+
 readonly GUARD_NAME_RGEX='[[:alnum:]_]+LOADED'
 
 #
@@ -223,7 +230,7 @@ add_import_guard() {
     {
       echo "The following files already have an $(stylize -b -c yellow import-guard) :"
       for file in "${already_guarded[@]}"; do
-        echo " - '$(stylize -b -- "$file")'"
+        print_stl -- '- %{link}\n' "$file"
       done
       echo "Use $(stylize -bu -c blue -- "-o or --override") for replace them."
     } >&2
