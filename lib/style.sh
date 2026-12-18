@@ -45,6 +45,7 @@ EOF
 readonly ESC_CHAR='\033'
 readonly SET_STL="${ESC_CHAR}["
 readonly RESET_STL="${ESC_CHAR}[0m"
+readonly ESC_STL_REGEX='^\\033\[[[:digit:]]+(;[[:digit:]]+)*;?m$'
 
 #
 style_str() {
@@ -54,7 +55,6 @@ style_str() {
   eval set -- "$parsed"
   #
   local -a style_to_apply
-  local color=''
   while true; do
     case $1 in
       -h | --help)
@@ -62,12 +62,11 @@ style_str() {
         return 1
         ;;
       -c | --color)
-        color="$2"
+        style_to_apply+="$(get_color "$2")" || return 1
         shift 2
         ;;
       -g | --background)
-        [[ ! -v BACKGROUND["$2"] ]] && echo "style_str : $2 is an invalid background." >&2 && return 1
-        style_to_apply+=("${BACKGROUND["$2"]}")
+        style_to_apply+=("$(get_background "$2")") || return 1
         shift 2
         ;;
       -u | --underline)
@@ -98,20 +97,10 @@ style_str() {
     #
   done
   #
-  if (($#)) && [[ -z "$color" ]]; then
-    color="$1"
-    shift
-  fi
-  #
   if (($# > 1)); then
     echo "style_str : only on message is allowed."
     return 1
-  elif [[ ! -v COLORS["$color"] ]]; then
-    echo "style_str : $color is an invalid color." >&2
-    return 1
   fi >&2
-  #
-  [[ -n "$color" ]] && style_to_apply+=("$(get_color "$color")")
   #
   printf '%s' "$SET_STL$(str_join -s ';' "${style_to_apply[@]}")m"
 }
@@ -227,7 +216,9 @@ print_stl() {
     #
     [[ -v format_matching["$f"] ]] && continue
     #
-    format_matching["$f"]="${theme_ref["$style"]}%${pf}${RESET_STL}"
+    local stl_code="${theme_ref["$style"]}"
+    #
+    format_matching["$f"]="${stl_code}%${pf}${RESET_STL}"
   done
   #
   local sed_cmd=''
