@@ -45,7 +45,7 @@ EOF
 readonly ESC_CHAR='\033'
 readonly SET_STL="${ESC_CHAR}["
 readonly RESET_STL="${ESC_CHAR}[0m"
-readonly ESC_STL_REGEX='^\\033\[[[:digit:]]+(;[[:digit:]]+)*;?m$'
+# readonly ESC_STL_REGEX='^\\033\[[[:digit:]]+(;[[:digit:]]+)*;?m$'
 
 #
 style_str() {
@@ -62,7 +62,7 @@ style_str() {
         return 1
         ;;
       -c | --color)
-        style_to_apply+="$(get_color "$2")" || return 1
+        style_to_apply+=("$(get_color "$2")") || return 1
         shift 2
         ;;
       -g | --background)
@@ -217,7 +217,6 @@ print_stl() {
     [[ -v format_matching["$f"] ]] && continue
     #
     local stl_code="${theme_ref["$style"]}"
-    #
     format_matching["$f"]="${stl_code}%${pf}${RESET_STL}"
   done
   #
@@ -230,7 +229,6 @@ print_stl() {
   #
   local stl_format
   stl_format="$(sed -e ''"$sed_cmd"'' <<<"$format")"
-
   # shellcheck disable=2059
   printf -- "$stl_format" "$@" || return 1
 }
@@ -241,7 +239,9 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
     [error]="$(style_str -c red -bu)"
     [info]="$(style_str -c bright_blue)"
     [warn]="$(style_str -c orange)"
-    [primary]="$(style_str -c pink)"
+    [prim]="$(style_str -c pink)"
+    [success]="$(style_str -c bright_green)"
+    [second]="$(style_str -c gold)"
   )
   #
   declare THEME_MAP=theme

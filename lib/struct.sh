@@ -18,10 +18,10 @@ readonly _ATTR_DEF_REGEX='^([[:alpha:]][[:alnum:]-]*)((:{1,2})([[:alpha:]]+)?)?$
 
 validate_attr_def() {
   if ((!$#)); then
-    error -s validate_attr_def "No attribut definition de validate"
+    error "No attribut definition de validate"
     return 1
   elif (($# > 1)); then
-    error -s validate_attr_def "only the attribut definition you want to validate is allowed."
+    error "only the attribut definition you want to validate is allowed."
     return 1
   fi >&2
   #
@@ -59,7 +59,7 @@ new_attr_def() {
         break
         ;;
       *)
-        error -s new_attr_def "'$1' isn't a valid option" >&2
+        error "'$1' isn't a valid option" >&2
         return 1
         ;;
     esac
@@ -73,10 +73,10 @@ new_attr_def() {
   : "${is_req:=1}"
   #
   if (($#)); then
-    error -s new_attr_def "To many arguments passed."
+    error "To many arguments passed."
     return 1
   elif [[ -z "$name" ]]; then
-    error -s new_attr_def "No attribut name passed. Please check!"
+    error "No attribut name passed. Please check!"
     return 1
   fi >&2
   #
@@ -109,7 +109,7 @@ map_attr_def() {
         break
         ;;
       *)
-        error -s map_attr_def "'$1' isn't a valid option" >&2
+        error "'$1' isn't a valid option" >&2
         return 1
         ;;
     esac
@@ -126,19 +126,19 @@ map_attr_def() {
   fi
   #
   if (($#)); then
-    error -s map_attr_def "To many arguments passed. Args : [ $* ]"
+    error "To many arguments passed. Args : [ $* ]"
     return 1
   elif [[ -z "${attr_def}" ]]; then
-    error -s map_attr_def "No attribut def to map."
+    error "No attribut def to map."
     return 1
   elif [[ -z "${map_name:-}" ]]; then
-    error -s map_attr_def "No map to fill."
+    error "No map to fill."
     return 1
   elif ! is_defined "$map_name"; then
-    error -s map_attr_def "'$map_name' is not defined."
+    error "'$map_name' is not defined."
     return 1
   elif ! is_map "$map_name"; then
-    error -s map_attr_def "'$map_name' isn't a map."
+    error "'$map_name' isn't a map."
     return 1
   fi >&2
   #
@@ -146,7 +146,7 @@ map_attr_def() {
 
   #Retrieve data
   if ! validate_attr_def "$attr_def"; then
-    error -s map_attr_def "'$attr_def' isn't a valid attribut definition format." >&2
+    error "'$attr_def' isn't a valid attribut definition format." >&2
     return 1
   fi
   #
@@ -158,7 +158,7 @@ map_attr_def() {
   #
   #
   if ! is_valid_type "$attr_type"; then
-    error -s fill_struct "'$attr_type' isn't a valid type." >&2
+    error "'$attr_type' isn't a valid type." >&2
     return 1
   fi
 
@@ -242,7 +242,7 @@ init_struct() {
         break
         ;;
       *)
-        error -s init_struct "'$1' isn't a valid option" >&2
+        error "'$1' isn't a valid option" >&2
         return 1
         ;;
     esac
@@ -252,25 +252,25 @@ init_struct() {
 
   # Arguments checking
   if [[ -z "${struct_def_name:-}" ]]; then
-    error -s init_struct "No structure definition passed."
+    error "No structure definition passed."
     return 1
   elif ! is_defined "${struct_def_name:-}"; then
-    error -s init_struct "'$struct_def_name' isn't defined"
+    error "'$struct_def_name' isn't defined"
     return 1
   elif ! is_array "${struct_def_name:-}"; then
-    error -s init_struct "'$struct_def_name' isn't a array."
+    error "'$struct_def_name' isn't a array."
     return 1
   elif [[ -z "${map_name:-}" ]]; then
-    error -s init_struct "No map to fill."
+    error "No map to fill."
     return 1
   elif ! is_defined "$map_name"; then
-    error -s init_struct "'$map_name' isn't defined"
+    error "'$map_name' isn't defined"
     return 1
   elif ! is_map "$map_name"; then
-    error -s init_struct "'$map_name' isn't a map"
+    error "'$map_name' isn't a map"
     return 1
   elif [[ -n "${getter:-}" ]] && ! is_funct "$getter"; then
-    error -s init_struct "'$getter' isn't a function"
+    error "'$getter' isn't a function"
     return 1
   fi >&2
   #
@@ -297,10 +297,10 @@ init_struct() {
     fi
     #
     if [[ -z "$value" && "$is_req" == 1 ]]; then
-      error -s fill_map "attribut '$attr_name'  value is required."
+      error "attribut '$attr_name'  value is required."
       return 1
     elif [[ -n "$value" ]] && ! check_type "$attr_type" "$value"; then
-      error -s init_struct "'$attr_name' must be a $attr_type. '$(stylize -b -c violet "$value")' passed."
+      error "$(print_stl -- "'%s' must be a '%s'. '%{prim}' passed." "$attr_name" "$attr_type" "$value")"
       return 1
     fi
     #

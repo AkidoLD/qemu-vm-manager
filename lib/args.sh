@@ -6,10 +6,11 @@ readonly _ARGS_BMG4MVHMEN5GDGEK_LOADED=1
 #
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  . ./str.sh
-  . ./message.sh
-  . ./stylize.sh
-  . ./color.sh
+  source ./str.sh
+  source ./message.sh
+  source ./style.sh
+  source ./color.sh
+  source ../src/theme.sh
 fi
 
 #

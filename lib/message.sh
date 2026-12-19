@@ -38,7 +38,7 @@ message() {
       return 1
     fi
     #
-    print_stl '%{error} : %s\n' 'message' "[ $1 ]" >&2
+    print_stl '%{error} : %s\n' '[ message ]' " : $1" >&2
   }
   #
   local parsed
@@ -92,7 +92,7 @@ message() {
     return 1
   fi >&2
   #
-  print_stl "%{$type} : %s\n" "[ $sender ]" "$message" >&2
+  print_stl -- "%{$type} : %s\n" "[ $sender ]" "$message" >&2
 }
 
 error() {
